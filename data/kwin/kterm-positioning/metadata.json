@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Name": "KTerm Window Placement",
+        "Description": "Place KTerm at the top center of the active screen",
+        "Icon": "utilities-terminal",
+        "Id": "kterm-positioning",
+        "Version": "1.0",
+        "License": "GPL-3.0-or-later"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js",
+    "KPackageStructure": "KWin/Script"
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KTerm
+Comment=Native KDE dropdown terminal
+Exec=kterm --toggle
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=kterm
