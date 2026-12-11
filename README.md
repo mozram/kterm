@@ -2,6 +2,8 @@
 
 KTerm is a lightweight KDE Plasma dropdown terminal. Its terminal emulator is embedded directly in the Qt window through QTermWidget; it does not launch or embed another terminal application. The shell and terminal session remain alive while the window is hidden.
 
+KTerm was built to fill a gap in KDE Plasma which is the lack of a dropdown terminal that reliably supports multi-monitor setups and respects each screen's scaling. It aims to make the terminal appear on the right screen at the right size, including on mixed-scaling displays.
+
 ## Build and install
 
 Dependencies: CMake 3.20+, a C++20 compiler, Qt 6 (Widgets, Network, DBus), QTermWidget6, and KDE Frameworks 6 WindowSystem.
@@ -46,8 +48,6 @@ background_color=system
 background_opacity=1.0
 blur=false
 ```
-
-On first launch, KTerm copies an existing `~/.config/alacridrop/config.ini` to the new path and leaves the original intact.
 
 Window percentages accept values from 10 to 100. The auto-hide setting can also be changed from the tray menu. When `shell_program` is empty, KTerm uses `$SHELL`, falling back to `/bin/sh`; `shell_args` is a space-separated argument string. `color_scheme=system` follows the Qt/Plasma palette, choosing Nord for dark and SolarizedLight for light; you can also set any installed QTermWidget scheme name directly.
 

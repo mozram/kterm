@@ -56,19 +56,7 @@ struct Options {
 
 QString configPath()
 {
-    const QString path = QDir::homePath() + QStringLiteral("/.config/kterm/config.ini");
-    const QString legacyPath = QDir::homePath()
-                               + QStringLiteral("/.config/alacridrop/config.ini");
-    if (!QFile::exists(path) && QFile::exists(legacyPath)) {
-        QSettings legacy(legacyPath, QSettings::IniFormat);
-        QSettings migrated(path, QSettings::IniFormat);
-        for (const QString &key : legacy.allKeys())
-            migrated.setValue(key, legacy.value(key));
-        migrated.sync();
-        if (migrated.status() != QSettings::NoError)
-            qWarning() << "Could not migrate the old AlacriDrop configuration.";
-    }
-    return path;
+    return QDir::homePath() + QStringLiteral("/.config/kterm/config.ini");
 }
 
 bool validPercent(const QString &value, int *result)
