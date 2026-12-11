@@ -4,6 +4,8 @@
 #include <QCryptographicHash>
 #include <QColor>
 #include <QCursor>
+#include <QDBusConnection>
+#include <QDBusError>
 #include <QDir>
 #include <QEvent>
 #include <QGuiApplication>
@@ -156,6 +158,9 @@ private:
 };
 
 class Application final : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kterm.Dropdown")
+
 public:
     Application(const Options &options, bool startVisible)
         : m_options(options)
@@ -230,6 +235,13 @@ public:
         connect(&m_server, &QLocalServer::newConnection, this, [this] { acceptConnections(); });
         m_window.terminalWidget()->startShellProgram();
 
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (!bus.registerObject(QStringLiteral("/org/kterm/Dropdown"), this,
+                                QDBusConnection::ExportScriptableSlots)
+            || !bus.registerService(QStringLiteral("org.kterm.Dropdown"))) {
+            qWarning() << "Could not register KTerm's KWin interface:" << bus.lastError().message();
+        }
+
         if (startVisible)
             showDropdown();
         else
@@ -251,14 +263,11 @@ public:
         if (screen == nullptr)
             screen = QGuiApplication::primaryScreen();
         if (screen != nullptr) {
-            const QRect available = screen->availableGeometry();
-            const int width = qBound(1, qRound(available.width() * m_options.widthPercent / 100.0),
-                                     available.width());
-            const int height = qBound(1, qRound(available.height() * m_options.heightPercent / 100.0),
-                                      available.height());
-            m_window.resize(width, height);
+            resizeForArea(screen->availableGeometry().size());
             if (QGuiApplication::platformName() == QStringLiteral("xcb")) {
-                m_window.move(available.x() + (available.width() - width) / 2, available.y());
+                const QRect available = screen->availableGeometry();
+                m_window.move(available.x() + (available.width() - m_window.width()) / 2,
+                              available.y());
             }
         }
         m_window.show();
@@ -290,7 +299,22 @@ public:
         QLocalServer::removeServer(QLatin1String(kServerName));
     }
 
+public Q_SLOTS:
+    Q_SCRIPTABLE QString windowSizePercentages() const
+    {
+        return QStringLiteral("%1,%2").arg(m_options.widthPercent).arg(m_options.heightPercent);
+    }
+
 private:
+    void resizeForArea(const QSize &available)
+    {
+        const int width = qBound(1, qRound(available.width() * m_options.widthPercent / 100.0),
+                                 available.width());
+        const int height = qBound(1, qRound(available.height() * m_options.heightPercent / 100.0),
+                                  available.height());
+        m_window.resize(width, height);
+    }
+
     void configureTerminalWidget()
     {
         QTermWidget *terminal = m_window.terminalWidget();
@@ -659,3 +683,5 @@ int main(int argc, char *argv[])
     delete application;
     return result;
 }
+
+#include "main.moc"

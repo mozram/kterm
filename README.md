@@ -53,4 +53,4 @@ Window percentages accept values from 10 to 100. The auto-hide setting can also 
 
 `background_color` accepts `system`, an RGB triplet such as `46,52,64`, or a hex color such as `#2e3440`. `background_opacity` accepts values from `0.1` (more transparent) to `1.0` (opaque). Set both an opacity below `1.0` and `blur=true` to request KWin's blur-behind effect.
 
-Because the terminal is a normal Qt widget in KTerm's own window, it works with native Wayland and X11. On Wayland, the included KWin script positions it at the top center of the screen under the cursor, respecting Plasma panels.
+Because the terminal is a normal Qt widget in KTerm's own window, it works with native Wayland and X11. On Wayland, the included KWin script sizes and positions it on the screen under the cursor, respecting Plasma panels and display scaling. The script obtains the configured percentages from KTerm over the session D-Bus. After updating KTerm, reinstall and reload the KWin script and restart KTerm so both use the same interface.
